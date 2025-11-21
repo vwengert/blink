@@ -2,6 +2,9 @@
 name = "blink"
 edition = "2024"
 version = "0.1.0"
+test = false
+doctest = false
+bench = false
 
 publish = false
 

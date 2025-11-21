@@ -1,0 +1,66 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start gdb server",
+            "type": "shell",
+            "isBackground": true,
+            "command": "openocd -f interface/cmsis-dap.cfg -f target/rp2040.cfg",
+            "problemMatcher": [
+                {
+                    "pattern": {
+                        "regexp": "(Info|Warn) : .*",
+                        "file": 1,
+                        "location": 2,
+                        "message": 3
+                    },
+                    "background": {
+                        "activeOnStart": false,
+                        "beginsPattern": "Open On-Chip Debugger.*",
+                        "endsPattern": "Info : Listening on port [0-9]{1,5} for gdb connections"
+                    }
+                }
+            ],
+            "dependsOn": [
+                "Build binary"
+            ],
+        },
+        {
+            "label": "Kill gdb server",
+            "type": "shell",
+            "command": "pkill openocd",
+            "group": "build"
+        },
+        {
+            "label": "Cargo build",
+            "type": "shell",
+            "command": "cargo",
+            "args": [
+                "build"
+            ],
+            "problemMatcher": [
+                "$rustc"
+            ],
+            "group": "build"
+        },
+        {
+            "label": "Build binary",
+            "type": "shell",
+            "command": "arm-none-eabi-objcopy",
+            "args": [
+                "--output-target",
+                "binary",
+                "./target/thumbv6m-none-eabi/debug/blink",
+                "./target/thumbv6m-none-eabi/debug/blink.bin"
+            ],
+            "problemMatcher": [
+                "$rustc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "dependsOn": "Cargo build"
+        }
+    ]
+}
